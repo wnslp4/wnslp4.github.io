@@ -1,340 +1,109 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>plsnw · 67 сайт · Java + HTML</title>
-    <style>
-        /* ---------- ОБЩИЙ СТИЛЬ ---------- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(145deg, #f9e7b3 0%, #f5d0b8 100%);
-            font-family: 'Comic Neue', 'Segoe UI', cursive, sans-serif;
-            padding: 1.5rem;
-        }
-
-        .card {
-            max-width: 900px;
-            width: 100%;
-            background: rgba(255, 251, 235, 0.85);
-            backdrop-filter: blur(4px);
-            border-radius: 70px 30px 70px 30px;
-            box-shadow: 0 20px 40px rgba(255, 150, 200, 0.3),
-                        0 0 0 8px #ffe9b0,
-                        0 0 0 12px #fbb1c2;
-            padding: 2.8rem 2.5rem;
-            text-align: center;
-            transition: 0.25s ease;
-            border: 4px dashed #ffb7c5;
-        }
-
-        .card:hover {
-            transform: scale(1.02) rotate(-1deg);
-            box-shadow: 0 30px 50px rgba(255, 100, 180, 0.4);
-        }
-
-        .main-title {
-            font-size: 4.2rem;
-            font-weight: 900;
-            letter-spacing: 4px;
-            background: linear-gradient(135deg, #ff6b8a, #ffb07c, #feda75, #a8e6cf, #88d8f7, #c7a9f7);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: gradientShift 4s ease-in-out infinite alternate;
-            text-shadow: 6px 6px 0 rgba(255, 215, 0, 0.3);
-            margin-bottom: 0.25rem;
-            line-height: 1.1;
-        }
-
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .sub-67 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #3f2b1c;
-            background: #fce7b4;
-            display: inline-block;
-            padding: 0.1rem 2rem;
-            border-radius: 60px;
-            margin: 0.4rem 0 1.2rem 0;
-            box-shadow: 0 6px 0 #d49c6c;
-            border: 3px solid #ffad8a;
-            transform: rotate(-2deg);
-        }
-
-        .sub-67 span {
-            display: inline-block;
-            animation: wiggle 1.8s infinite alternate;
-        }
-
-        @keyframes wiggle {
-            0% { transform: rotate(-4deg) scale(0.95); }
-            100% { transform: rotate(4deg) scale(1.05); }
-        }
-
-        .emoji-big {
-            font-size: 3rem;
-            line-height: 1.2;
-            filter: drop-shadow(0 8px 12px #f7b3b3);
-        }
-
-        .divider {
-            width: 120px;
-            height: 8px;
-            background: linear-gradient(90deg, #f9a8b0, #f7d06e, #a8e0a8, #87cefa, #d7a8f0);
-            border-radius: 20px;
-            margin: 1.2rem auto;
-        }
-
-        .jokes-section {
-            background: #fffcf0;
-            border-radius: 60px 20px 60px 20px;
-            padding: 1.8rem 1.5rem;
-            margin: 1.8rem 0 0.8rem 0;
-            border: 4px solid #fbc6c6;
-            box-shadow: inset 0 -6px 0 #e8b0a0, 0 12px 18px rgba(255, 140, 140, 0.15);
-        }
-
-        .jokes-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #b34b6e;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .jokes-title span {
-            background: #fbdfb0;
-            padding: 0.2rem 1.2rem;
-            border-radius: 40px;
-            font-size: 1.6rem;
-        }
-
-        .joke-list {
-            list-style: none;
-            margin-top: 1.6rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .joke-list li {
-            background: white;
-            padding: 0.9rem 1.4rem;
-            border-radius: 50px 12px 50px 12px;
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #2d1f14;
-            box-shadow: 0 6px 0 #e6c3a8, 0 8px 16px rgba(255, 170, 120, 0.2);
-            border-left: 10px solid #fba3b7;
-            transition: all 0.1s ease;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .joke-list li:nth-child(2) { border-left-color: #f7c87a; }
-        .joke-list li:nth-child(3) { border-left-color: #9ed4b0; }
-        .joke-list li:nth-child(4) { border-left-color: #aac7f0; }
-
-        .joke-list li:hover {
-            transform: scale(1.01) translateX(8px);
-            background: #fffbe6;
-        }
-
-        .joke-emoji {
-            font-size: 2rem;
-            min-width: 44px;
-        }
-
-        /* ---------- СТИЛИ ДЛЯ JAVA APPLET ---------- */
-        .java-container {
-            margin: 1.5rem 0;
-            padding: 1.5rem;
-            background: linear-gradient(135deg, #2d1f14, #4a3222);
-            border-radius: 60px 20px 60px 20px;
-            border: 6px solid #fbc09a;
-            box-shadow: inset 0 -8px 0 #8f6b55, 0 16px 30px rgba(0,0,0,0.3);
-        }
-
-        .java-container h3 {
-            color: #ffd93d;
-            font-size: 1.8rem;
-            margin-bottom: 0.8rem;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-        }
-
-        .java-container applet {
-            display: block;
-            margin: 0 auto;
-            border-radius: 30px;
-            border: 4px solid #fce2b0;
-            background: #1a120e;
-            width: 100%;
-            max-width: 700px;
-            height: 400px;
-        }
-
-        .java-status {
-            color: #ffd93d;
-            font-size: 0.95rem;
-            margin-top: 0.5rem;
-            opacity: 0.9;
-        }
-
-        .footer-note {
-            margin-top: 2rem;
-            font-size: 1.4rem;
-            background: #fce0b5;
-            border-radius: 80px;
-            padding: 0.3rem 1.8rem;
-            display: inline-block;
-            color: #602c3b;
-            font-weight: 600;
-            border: 3px solid #f9acaa;
-            box-shadow: 0 8px 0 #b47b6b;
-        }
-
-        @media (max-width: 600px) {
-            .card { padding: 1.5rem 1rem; }
-            .main-title { font-size: 2.8rem; }
-            .sub-67 { font-size: 1.8rem; padding: 0.1rem 1.2rem; }
-            .joke-list li { font-size: 1rem; padding: 0.8rem 1rem; flex-wrap: wrap; }
-            .java-container applet { height: 300px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <title>Студенты</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 20px auto; }
+    form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    label { font-size: 14px; }
+    input, button { padding: 8px; font-size: 14px; }
+    button { cursor: pointer; }
+    .student { padding: 8px 0; }
+    hr { border: none; border-top: 1px solid #ddd; }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <!-- Главный баннер -->
-        <div class="main-title">🎉 plsnw 🎉</div>
-        <div class="sub-67"><span>🚀 67-й сайт 🚀</span></div>
-        <div class="emoji-big">✨🍭🌀🌈</div>
-        <div class="divider"></div>
 
-        <!-- Фраза "я тип емае крутая" -->
-        <div style="font-size: 2.2rem; font-weight: 800; color: #3f2b1c; background: #fadfbc; padding: 0.4rem 0.8rem; border-radius: 80px; display: inline-block; margin: 0.2rem 0 0.4rem; transform: rotate(1deg); box-shadow: 0 6px 0 #c9947a;">
-            😎 я тип емае крутая 😎
-        </div>
+  <!-- ФОРМА -->
+  <form id="student-form">
+    <label>Имя
+      <input type="text" id="name" required>
+    </label>
+    <label>Специальность
+      <input type="text" id="major" required>
+    </label>
+    <label>Год выпуска
+      <input type="number" id="gradYear" required>
+    </label>
+    <button type="submit">Добавить студента</button>
+  </form>
 
-        <!-- Шутки про Genshin Impact -->
-        <div class="jokes-section">
-            <div class="jokes-title">
-                <span>⚡</span> шутки про Геншин <span>⚡</span>
-            </div>
-            <ul class="joke-list">
-                <li><span class="joke-emoji">🗡️</span> «Почему Дилюк не пьёт кофе? Потому что он уже слишком горячий!»</li>
-                <li><span class="joke-emoji">🌪️</span> «Венти пьёт ветер, а я пью слёзы, потому что у меня нет Примогемов...»</li>
-                <li><span class="joke-emoji">🐱</span> «Кэцзин: "Я быстрее молнии!" — А я быстрее закрываю игру, когда вижу билд на Ху Тао.»</li>
-                <li><span class="joke-emoji">🎭</span> «Чжунли: "Контракты нерушимы!" — Моя связь с этим сайтом тоже, ведь это уже 67-й!»</li>
-            </ul>
-        </div>
+  <!-- ОБЛАСТЬ ОТОБРАЖЕНИЯ -->
+  <div id="student-display">Загрузка...</div>
 
-        <!-- ============ JAVA APPLET (ВСТРОЕННАЯ ГАЛЕРЕЯ) ============ -->
-        <div class="java-container">
-            <h3>☕ JAVA ГАЛЕРЕЯ (встроенная)</h3>
-            
-            <!-- Здесь встраивается Java-апплет -->
-            <applet code="GalleryApplet.class" width="100%" height="400" alt="Java-галерея">
-                <param name="background" value="#1a120e" />
-                <param name="fontcolor" value="#ffd93d" />
-                <div style="color: #ffd93d; padding: 2rem; text-align: center; background: #2d1f14; border-radius: 30px;">
-                    <p>⚠️ Java не загружена или не поддерживается.</p>
-                    <p style="font-size: 0.9rem; margin-top: 1rem;">
-                        Установи Java и разреши выполнение апплетов в браузере.
-                    </p>
-                    <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.7;">
-                        Или используй кнопку ниже для запуска отдельного приложения.
-                    </p>
-                </div>
-            </applet>
-            
-            <div class="java-status">
-                🖼️ Галерея работает прямо в браузере (Java Applet)
-            </div>
-        </div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
 
-        <!-- Кнопка для альтернативного запуска (если апплет не работает) -->
-        <button onclick="launchJavaApp()" style="
-            margin-top: 0.5rem;
-            padding: 0.8rem 2rem;
-            font-size: 1.2rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            border: none;
-            border-radius: 60px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 6px 0 #a04020;
-            border: 3px solid #ffd93d;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        " onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onmousedown="this.style.transform='translateY(3px)'">
-            ☕ Запустить отдельно
-        </button>
+  const firebaseConfig = {
+  apiKey: "AIzaSyBSnHGbzAHVkaDSRSWsBpT7VVLSzfMqSis", // Скопируйте из консоли Firebase
+  authDomain: "college-8cfa3.firebaseapp.com",
+  databaseURL: "https://college-8cfa3-default-rtdb.firebaseio.com",
+  projectId: "college-8cfa3",
+  storageBucket: "college-8cfa3.firebasestorage.app",
+  messagingSenderId: "768422900537",
+  appId: "1:768422900537:web:3ef985177fd93e7fc92ee8", // Скопируйте из консоли Firebase
+  measurementId: "G-S43QH2S08V" // Опционально (для Google Analytics)
+};
 
-        <!-- Футер -->
-        <div class="footer-note">
-            <i>✨ 67 раз ✨</i> &nbsp;•&nbsp; <i>🍥 панч 🍥</i>
-        </div>
-        <div style="margin-top: 0.8rem; font-size: 1rem; color: #8f5a4a; opacity: 0.8; letter-spacing: 1px;">
-            ⭐ made with ♡ & random primogems ⭐
-        </div>
-    </div>
 
-    <!-- ============ JAVASCRIPT ДЛЯ ЗАПУСКА ============ -->
-    <script>
-        function launchJavaApp() {
-            // Создаем JNLP-файл для запуска отдельного приложения
-            const jnlpContent = `<?xml version="1.0" encoding="UTF-8"?>
-            <jnlp spec="1.0+" codebase="." href="GalleryApp.jnlp">
-                <information>
-                    <title>GalleryApp - plsnw</title>
-                    <vendor>plsnw</vendor>
-                    <description>Галерея картинок на Java</description>
-                </information>
-                <resources>
-                    <j2se version="1.8+" href="http://java.sun.com/products/autodl/j2se"/>
-                    <jar href="GalleryApp.jar" main="true"/>
-                </resources>
-                <application-desc main-class="GalleryApp"/>
-            </jnlp>`;
-            
-            // Создаем Blob и скачиваем JNLP
-            const blob = new Blob([jnlpContent], { type: 'application/x-java-jnlp-file' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'GalleryApp.jnlp';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            
-            // Показываем сообщение
-            alert('✅ JNLP-файл создан! Открой его, чтобы запустить Java-галерею.\n\nЕсли не работает, скачай GalleryApp.jar и запусти вручную:\njava -jar GalleryApp.jar');
-        }
-    </script>
+  const app = initializeApp(firebaseConfig);
+  getAnalytics(app);
+  const database = getDatabase(app);
+
+  const studentsRef = ref(database, 'students');
+
+  // --- ОБРАБОТКА ФОРМЫ ---
+  const form = document.getElementById('student-form');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); // не перезагружать страницу
+
+    const name = document.getElementById('name').value.trim();
+    const major = document.getElementById('major').value.trim();
+    const gradYear = Number(document.getElementById('gradYear').value);
+
+    if (!name || !major || !gradYear) return;
+
+    // push — новый уникальный ключ, не перезаписывает других
+    const newStudentRef = push(studentsRef);
+    set(newStudentRef, { name, major, gradYear })
+      .then(() => {
+        form.reset(); // очистить поля
+        console.log("Insert success!");
+      })
+      .catch((error) => {
+        console.error("Database write error:", error);
+        alert("Не удалось сохранить: " + error.message);
+      });
+  });
+
+  // --- ОТОБРАЖЕНИЕ ВСЕХ В РЕАЛЬНОМ ВРЕМЕНИ ---
+  const displayElement = document.getElementById('student-display');
+
+  onValue(studentsRef, (snapshot) => {
+    const data = snapshot.val();
+    if (!data) {
+      displayElement.textContent = "Студентов нет.";
+      return;
+    }
+
+    const html = Object.entries(data).map(([key, s]) => `
+      <div class="student">
+        <p><strong>Имя:</strong> ${s.name ?? '-'}</p>
+        <p><strong>Специальность:</strong> ${s.major ?? '-'}</p>
+        <p><strong>Год выпуска:</strong> ${s.gradYear ?? '-'}</p>
+      </div>
+      <hr>
+    `).join('');
+
+    displayElement.innerHTML = html;
+  }, (error) => {
+    console.error("Ошибка чтения:", error);
+    displayElement.textContent = "Ошибка загрузки данных.";
+  });
+</script>
+
 </body>
 </html>
