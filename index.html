@@ -55,10 +55,9 @@
   <div id="student-display">Загрузка...</div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-  import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-analytics.js";
-  // 1. Импортируем функции для авторизации через GitHub
+    import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, set, onValue } from "https://gstatic.com";
+  import { getAnalytics } from "https://gstatic.com";
   import { getAuth, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://gstatic.com";
 
   const firebaseConfig = {
