@@ -13,32 +13,21 @@
     hr { border: none; border-top: 1px solid #ddd; }
     
     /* Стили для блока авторизации */
-    #auth-section { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      padding: 12px; 
-      background: #f5f5f5; 
-      border-radius: 6px; 
-      margin-bottom: 20px; 
-    }
-    .github-btn { background: #24292e; color: white; border: none; border-radius: 4px; }
-    .github-btn:hover { background: #444d56; }
+    .auth-block { margin-bottom: 20px; padding: 15px; background: #f4f4f4; border-radius: 8px; }
+    #greeting { margin-top: 10px; font-weight: bold; color: #2e7d32; }
   </style>
 </head>
 <body>
 
   <!-- БЛОК АВТОРИЗАЦИИ -->
-  <div id="auth-section">
-    <span id="user-info">Вы не авторизованы</span>
-    <div>
-      <button id="login-github-btn" class="github-btn">Войти через GitHub</button>
-      <button id="logout-btn" style="display: none;">Выйти</button>
-    </div>
+  <div class="auth-block">
+    <button id="login-btn" onclick="signInWithGitHub()">Войти через GitHub</button>
+    <button id="logout-btn" onclick="logOut()" style="display: none;">Выйти</button>
+    <div id="greeting"></div>
   </div>
 
-  <!-- ФОРМА (скрыта, пока пользователь не войдет) -->
-  <form id="student-form" style="display: none;">
+  <!-- ФОРМА -->
+  <form id="student-form">
     <label>Имя
       <input type="text" id="name" required>
     </label>
@@ -54,128 +43,134 @@
   <!-- ОБЛАСТЬ ОТОБРАЖЕНИЯ -->
   <div id="student-display">Загрузка...</div>
 
-<script type="module">
-    import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, push, set, onValue } from "https://gstatic.com";
-  import { getAnalytics } from "https://gstatic.com";
-  import { getAuth, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://gstatic.com";
+  <!-- 1. ПОДКЛЮЧАЕМ FIREBASE (COMPAT ВЕРСИЯ ДЛЯ ОБЫЧНЫХ СКРИПТОВ) -->
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics-compat.js"></script>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBSnHGbzAHVkaDSRSWsBpT7VVLSzfMqSis",
-    authDomain: "college-8cfa3.firebaseapp.com",
-    databaseURL: "https://college-8cfa3-default-rtdb.firebaseio.com",
-    projectId: "college-8cfa3",
-    storageBucket: "college-8cfa3.firebasestorage.app",
-    messagingSenderId: "768422900537",
-    appId: "1:768422900537:web:3ef985177fd93e7fc92ee8",
-    measurementId: "G-S43QH2S08V"
-  };
+  <!-- 2. ЛОГИКА ПРИЛОЖЕНИЯ -->
+  <script>
+    // Конфигурация Firebase для твоего проекта college-8cfa3
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSnHGbzAHVkaDSRSWsBpT7VVLSzfMqSis",
+      authDomain: "college-8cfa3.firebaseapp.com",
+      databaseURL: "https://college-8cfa3-default-rtdb.firebaseio.com",
+      projectId: "college-8cfa3",
+      storageBucket: "college-8cfa3.firebasestorage.app",
+      messagingSenderId: "768422900537",
+      appId: "1:768422900537:web:3ef985177fd93e7fc92ee8",
+      measurementId: "G-S43QH2S08V"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  getAnalytics(app);
-  const database = getDatabase(app);
-  
-  // 2. Инициализируем Auth и провайдер GitHub
-  const auth = getAuth(app);
-  const githubProvider = new GithubAuthProvider();
+    // Инициализация
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const auth = firebase.auth();
+    const studentsRef = database.ref('students');
 
-  // Элементы интерфейса
-  const loginBtn = document.getElementById('login-github-btn');
-  const logoutBtn = document.getElementById('logout-btn');
-  const userInfo = document.getElementById('user-info');
-  const form = document.getElementById('student-form');
+    // ==========================================
+    // БАЗА ДАННЫХ (Добавление и отображение)
+    // ==========================================
 
-  // 3. Обработка входа через всплывающее окно GitHub
-  loginBtn.addEventListener('click', () => {
-    signInWithPopup(auth, githubProvider)
-      .then((result) => {
-        console.log("Успешный вход:", result.user);
-      })
-      .catch((error) => {
-        console.error("Ошибка входа через GitHub:", error);
-        alert("Ошибка авторизации: " + error.message);
-      });
-  });
+    const form = document.getElementById('student-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
 
-  // 4. Обработка выхода из аккаунта
-  logoutBtn.addEventListener('click', () => {
-    signOut(auth).catch((error) => {
-      console.error("Ошибка при выходе:", error);
+      const name = document.getElementById('name').value.trim();
+      const major = document.getElementById('major').value.trim();
+      const gradYear = Number(document.getElementById('gradYear').value);
+
+      if (!name || !major || !gradYear) return;
+
+      const newStudentRef = studentsRef.push();
+      newStudentRef.set({ name, major, gradYear })
+        .then(() => {
+          form.reset();
+          console.log("Студент добавлен!");
+        })
+        .catch((error) => {
+          console.error("Ошибка записи:", error);
+          alert("Не удалось сохранить: " + error.message);
+        });
     });
-  });
 
-  // 5. Отслеживание состояния пользователя (вошел / вышел)
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      // Пользователь вошел
-      const displayName = user.displayName || user.email || "Пользователь GitHub";
-      userInfo.textContent = `Привет, ${displayName}!`;
-      loginBtn.style.display = 'none';
-      logoutBtn.style.display = 'inline-block';
-      form.style.display = 'flex'; // Показываем форму добавления
-    } else {
-      // Пользователь вышел
-      userInfo.textContent = "Войдите через GitHub, чтобы добавлять студентов";
-      loginBtn.style.display = 'inline-block';
-      logoutBtn.style.display = 'none';
-      form.style.display = 'none'; // Скрываем форму добавления
-    }
-  });
+    const displayElement = document.getElementById('student-display');
 
-  const studentsRef = ref(database, 'students');
+    studentsRef.on('value', (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        displayElement.textContent = "Студентов нет.";
+        return;
+      }
 
-  // --- ОБРАБОТКА ФОРМЫ ---
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
+      const html = Object.entries(data).map(([key, s]) => `
+        <div class="student">
+          <p><strong>Имя:</strong> ${s.name ?? '-'}</p>
+          <p><strong>Специальность:</strong> ${s.major ?? '-'}</p>
+          <p><strong>Год выпуска:</strong> ${s.gradYear ?? '-'}</p>
+        </div>
+        <hr>
+      `).join('');
 
-    const name = document.getElementById('name').value.trim();
-    const major = document.getElementById('major').value.trim();
-    const gradYear = Number(document.getElementById('gradYear').value);
+      displayElement.innerHTML = html;
+    }, (error) => {
+      console.error("Ошибка чтения:", error);
+      displayElement.textContent = "Ошибка загрузки данных.";
+    });
 
-    if (!name || !major || !gradYear) return;
+    // ==========================================
+    // АВТОРИЗАЦИЯ (Вход, Выход, Отслеживание)
+    // ==========================================
 
-    const newStudentRef = push(studentsRef);
-    set(newStudentRef, { 
-      name, 
-      major, 
-      gradYear,
-      addedBy: auth.currentUser ? auth.currentUser.uid : 'anonymous' // Опционально: сохраняем ID автора
-    })
-      .then(() => {
-        form.reset();
-        console.log("Insert success!");
-      })
-      .catch((error) => {
-        console.error("Database write error:", error);
-        alert("Не удалось сохранить: " + error.message);
-      });
-  });
+    const provider = new firebase.auth.GithubAuthProvider();
+    provider.addScope('user:email');
 
-  // --- ОТОБРАЖЕНИЕ ВСЕХ В РЕАЛЬНОМ ВРЕМЕНИ ---
-  const displayElement = document.getElementById('student-display');
-
-  onValue(studentsRef, (snapshot) => {
-    const data = snapshot.val();
-    if (!data) {
-      displayElement.textContent = "Студентов нет.";
-      return;
+    // Вход
+    function signInWithGitHub() {
+      auth.signInWithPopup(provider)
+        .then((result) => {
+          console.log("Успешный вход:", result.user.displayName);
+        })
+        .catch((error) => {
+          console.error("Ошибка авторизации:", error.message);
+          alert("Не удалось войти: " + error.message);
+        });
     }
 
-    const html = Object.entries(data).map(([key, s]) => `
-      <div class="student">
-        <p><strong>Имя:</strong> ${s.name ?? '-'}</p>
-        <p><strong>Специальность:</strong> ${s.major ?? '-'}</p>
-        <p><strong>Год выпуска:</strong> ${s.gradYear ?? '-'}</p>
-      </div>
-      <hr>
-    `).join('');
+    // Выход
+    function logOut() {
+      auth.signOut()
+        .then(() => {
+          console.log("Пользователь вышел");
+        })
+        .catch((error) => {
+          console.error("Ошибка выхода:", error.message);
+        });
+    }
 
-    displayElement.innerHTML = html;
-  }, (error) => {
-    console.error("Ошибка чтения:", error);
-    displayElement.textContent = "Ошибка загрузки данных.";
-  });
-</script>
+    // Отслеживание состояния
+    auth.onAuthStateChanged((user) => {
+      const loginBtn = document.getElementById('login-btn');
+      const logoutBtn = document.getElementById('logout-btn');
+      const greeting = document.getElementById('greeting');
+
+      if (user) {
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+        
+        let name = user.displayName;
+        if (!name && user.email) name = user.email.split('@')[0];
+        if (!name) name = "гость";
+        
+        greeting.textContent = `Привет, ${name}!`;
+      } else {
+        loginBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+        greeting.textContent = "";
+      }
+    });
+  </script>
 
 </body>
 </html>
